@@ -1,7 +1,7 @@
 const pages=[["总览","▦"],["用户管理","♙"],["订单管理","▤"],["跑步登记","⌁"],["任务提醒","♧"],["数据统计","▥"],["历史记录","◷"],["操作日志","☷"],["数据管理","▣"],["系统设置","⚙"]];
 let current="总览",cache={users:[],orders:[],tasks:[],runs:[],logs:[]};
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function api(url,opts={}){let r=await fetch(url,{headers:{"Content-Type":"application/json"},...opts});let d=await r.json();if(!r.ok)throw Error(d.error||"操作失败");return d}
+async function api(url,opts={}){let r;try{r=await fetch(url,{headers:{"Content-Type":"application/json",...opts.headers},...opts})}catch(e){throw Error("无法连接本地服务。请从项目目录运行 npm run web，并打开终端显示的网页地址；不要直接双击 public/index.html。")}const type=r.headers.get("content-type")||"";if(!type.includes("application/json")){if(location.protocol==="file:")throw Error("当前页面是直接打开的本地文件，API 无法工作。请运行 npm run web，再访问终端显示的 http://127.0.0.1 地址。");throw Error(`接口 ${url} 返回了非 JSON 内容（HTTP ${r.status}）。请确认已启动本项目服务，且网页地址使用终端显示的本地端口。`)}let d=await r.json();if(!r.ok)throw Error(d.error||"操作失败");return d}
 function toast(s){let t=$("#toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
 function nav(){ $("#nav").innerHTML=pages.map(([n,i])=>`<button class="navitem ${current===n?"active":""}" onclick="go('${n}')">${i}　${n}</button>`).join("")}
 function go(p){current=p;nav();render()}
