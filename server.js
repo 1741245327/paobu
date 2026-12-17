@@ -78,8 +78,7 @@ function startServer() {
     });
     app.get("/api/tasks", (req,res) => {
       const today=new Date(); const todayS=today.toISOString().slice(0,10);
-      const rows=db.prepare(`SELECT o.*,u.name,u.platform_id,
-        (SELECT * FROM runs r WHERE r.order_id=o.id ORDER BY r.run_date DESC,r.id DESC LIMIT 1) last_dummy
+      const rows=db.prepare(`SELECT o.*,u.name,u.platform_id
         FROM orders o JOIN users u ON u.id=o.user_id WHERE o.status='进行中'`).all();
       const out=rows.map(o=>{
         const last=db.prepare("SELECT * FROM runs WHERE order_id=? ORDER BY run_date DESC,id DESC LIMIT 1").get(o.id);
